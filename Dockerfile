@@ -48,8 +48,16 @@ ENV SELKIES_USE_CSS_SCALING="true" \
 # view, dbus-x11 for the autostart's dbus-launch, gnome-themes-extra for
 # Adwaita-dark on the native dialogs, and fonts, since missing ones show as
 # blank boxes.
+#
+# The upgrade takes the fixes Debian and Docker have published since
+# LinuxServer built the base. Its edits to package config files such as
+# sudoers are kept, and xvfb is held because the base replaces its Xvfb with
+# a patched build that an upgraded package would overwrite.
 RUN set -eux; \
     apt-get update; \
+    apt-mark hold xvfb; \
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold; \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         prusa-slicer \
         libgl1-mesa-dri libglu1-mesa mesa-utils \
