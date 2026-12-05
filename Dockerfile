@@ -8,7 +8,7 @@
 # updates along.
 
 # renovate: datasource=docker depName=ghcr.io/linuxserver/baseimage-selkies
-ARG BASE_TAG=debiantrixie@sha256:fd79232cd3b1ce0810ab84494fc0cc79e297981fd42101d74aab673f969574cb
+ARG BASE_TAG=debiantrixie@sha256:a6358fc735908de98a673a832c80b359958cc54594d33b6f8d60adc6da71c8d7
 FROM ghcr.io/linuxserver/baseimage-selkies:${BASE_TAG}
 
 LABEL maintainer="junkerderprovinz"
@@ -21,18 +21,21 @@ LABEL org.opencontainers.image.vendor="junkerderprovinz"
 # TITLE feeds the PWA manifest; SELKIES_UI_TITLE is the visible tab/sidebar
 # title of the Selkies web client. Selkies will not start with basic auth on and
 # no password, so SELKIES_ENABLE_BASIC_AUTH=false keeps the no-login default;
-# the base's nginx still enforces HTTP basic auth once a real
-# CUSTOM_USER/PASSWORD is set.
+# Selkies still asks for HTTP basic auth once a real CUSTOM_USER/PASSWORD is
+# set.
 #
-# RESTART_APP=true turns on the base image's svc-watchdog, which runs the
-# openbox autostart again when the app disappears; otherwise closing PrusaSlicer
-# leaves an empty desktop until the container restarts. The watchdog matches the
-# autostart command line, which is why rootfs/defaults/autostart does not `exec`
-# the launch.
+# RESTART_APP=true has the Selkies window manager run the autostart again once
+# PrusaSlicer has exited; otherwise closing it leaves an empty screen until the
+# container restarts. The image runs a single app, so SELKIES_SESSION_SWITCH
+# takes the switch to the Selkies desktop shell out of the window menus.
+# SELKIES_APP_LOGS keeps PrusaSlicer's error output in the container log, where
+# the base would discard it.
 ENV TITLE="PrusaSlicer" \
     SELKIES_UI_TITLE="PrusaSlicer" \
     SELKIES_ENABLE_BASIC_AUTH="false" \
-    RESTART_APP="true"
+    RESTART_APP="true" \
+    SELKIES_SESSION_SWITCH="false" \
+    SELKIES_APP_LOGS="true"
 
 # wxWidgets grows its text with the DPI Selkies hands a HiDPI browser but keeps
 # the layout it measured at 96 DPI, so a laptop streaming in physical pixels
@@ -45,17 +48,15 @@ ENV SELKIES_USE_CSS_SCALING="true" \
 
 # prusa-slicer pulls in its own wxWidgets and GTK3 chain. On top of that: mesa
 # DRI so the 3D plater renders through llvmpipe without a GPU, GLU for the 3D
-# view, dbus-x11 for the autostart's dbus-launch, gnome-themes-extra for
+# view, dbus-x11 for the session bus the autostart starts, gnome-themes-extra for
 # Adwaita-dark on the native dialogs, and fonts, since missing ones show as
 # blank boxes.
 #
 # The upgrade takes the fixes Debian and Docker have published since
 # LinuxServer built the base. Its edits to package config files such as
-# sudoers are kept, and xvfb is held because the base replaces its Xvfb with
-# a patched build that an upgraded package would overwrite.
+# sudoers are kept.
 RUN set -eux; \
     apt-get update; \
-    apt-mark hold xvfb; \
     DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
         -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold; \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -72,25 +73,18 @@ RUN set -eux; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/*
 
-# The base serves the web client without a cache header, so browsers keep the
-# page for days and show a black "connecting" screen while the container is
-# stopped. no-cache makes every load ask the container first.
-RUN set -eux; \
-    conf=/defaults/default.conf; \
-    grep -q 'location SUBFOLDER {' "$conf"; \
-    sed -i 's|^\( *\)location SUBFOLDER {|&\n\1  add_header Cache-Control "no-cache" always;|' "$conf"
-
 COPY rootfs/ /
 
-# rootfs/ ships svc-xorg/dependencies.d/init-dpi so the DPI is settled before
-# Xvfb starts. If a base bump renamed svc-xorg, the COPY above would
-# create it as a service directory without a `type` file, s6-rc-compile would
-# abort and every container would exit at boot while the build stayed green.
-# Checking for the base's own `type` file makes that a build error.
+# rootfs/ ships svc-selkies/dependencies.d/init-dpi so the DPI is settled
+# before Selkies starts the display. If a base bump renamed svc-selkies, the
+# COPY above would create it as a service directory without a `type` file,
+# s6-rc-compile would abort and every container would exit at boot while the
+# build stayed green. Checking for the base's own `type` file makes that a
+# build error.
 RUN set -eux; \
-    t=/etc/s6-overlay/s6-rc.d/svc-xorg/type; \
-    [ -f "$t" ] || { echo "ERROR: $t missing, the selkies base renamed or dropped svc-xorg; re-point rootfs/etc/s6-overlay/s6-rc.d/svc-xorg/dependencies.d/init-dpi at the new service"; exit 1; }; \
-    echo "prusaslicer: dpi oneshot ordered before svc-xorg"
+    t=/etc/s6-overlay/s6-rc.d/svc-selkies/type; \
+    [ -f "$t" ] || { echo "ERROR: $t missing, the selkies base renamed or dropped svc-selkies; re-point rootfs/etc/s6-overlay/s6-rc.d/svc-selkies/dependencies.d/init-dpi at the new service"; exit 1; }; \
+    echo "prusaslicer: dpi oneshot ordered before svc-selkies"
 
 # CR is stripped so a Windows checkout cannot break the banner. The base's own
 # adduser branding is blanked so the log shows only the print-banner.sh block.
@@ -106,8 +100,7 @@ RUN chmod +x /usr/local/bin/print-banner.sh \
              /etc/s6-overlay/s6-rc.d/init-dpi/run \
              /etc/s6-overlay/s6-rc.d/init-prusaslicer/run \
              /etc/s6-overlay/s6-rc.d/svc-prusaslicer-ready/run \
-             /defaults/autostart \
-             /defaults/startwm.sh
+             /defaults/autostart
 
 EXPOSE 3001
 VOLUME /config
