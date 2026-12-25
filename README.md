@@ -84,15 +84,19 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 
 The models in these pictures are the 3DBenchy and the bunny from PrusaSlicer's own shape gallery, sliced in a test container.
 
-<p align="center">
-  <img src=".github/assets/screenshots/prusaslicer-plater.png" alt="PrusaSlicer in a browser window with a 3DBenchy and a bunny on the build plate of a Prusa CORE One" width="100%">
-  <br><em>The plater: place, scale and arrange models on the 3D build plate, right in your browser</em>
-</p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/prusaslicer/main/.github/assets/screenshots/prusaslicer-plater.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/prusaslicer/main/.github/assets/screenshots/prusaslicer-plater-light.png" alt="PrusaSlicer in dark mode with a 3DBenchy and a bunny on the build plate of a Prusa CORE One" width="100%"></picture></p>
 
-<p align="center">
-  <img src=".github/assets/screenshots/prusaslicer-preview.png" alt="The sliced preview with the toolpaths of both models, the feature legend and the print-time estimate" width="100%">
-  <br><em>The sliced preview: toolpaths by feature, print time and filament, then export the G-code</em>
-</p>
+### Slice from any browser
+
+This is the full PrusaSlicer, running on your server. Drop in your models, turn the plate around and pick your printer.
+
+<br>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/prusaslicer/main/.github/assets/screenshots/prusaslicer-preview.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/prusaslicer/main/.github/assets/screenshots/prusaslicer-preview-light.png" alt="The sliced preview in PrusaSlicer with the toolpaths of both models, the feature legend and the estimated print time" width="100%"></picture></p>
+
+### Every layer, before you print
+
+See the toolpaths, the print time and the filament you need. When it looks right, save the G-code straight to your share.
 
 <br>
 
