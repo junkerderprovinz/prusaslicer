@@ -17,6 +17,13 @@ LABEL org.opencontainers.image.description="PrusaSlicer for Unraid with a Selkie
 LABEL org.opencontainers.image.source="https://github.com/junkerderprovinz/prusaslicer"
 LABEL org.opencontainers.image.licenses="AGPL-3.0-only"
 LABEL org.opencontainers.image.vendor="junkerderprovinz"
+LABEL homepage.group="Tools" \
+      homepage.name="PrusaSlicer" \
+      homepage.icon="https://raw.githubusercontent.com/junkerderprovinz/unraid-apps/main/prusaslicer/icon.png?v=3" \
+      homepage.description="3D-printing slicer in the browser" \
+      glance.name="PrusaSlicer" \
+      glance.icon="https://raw.githubusercontent.com/junkerderprovinz/unraid-apps/main/prusaslicer/icon.png?v=3" \
+      glance.description="3D-printing slicer in the browser"
 
 # TITLE feeds the PWA manifest; SELKIES_UI_TITLE is the visible tab/sidebar
 # title of the Selkies web client. Selkies will not start with basic auth on and
