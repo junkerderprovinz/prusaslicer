@@ -26,5 +26,5 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ vars.DOCKERHUB_USERNAME }}/prusaslicer
-          short-description: "PrusaSlicer for Unraid, in your browser via Selkies. The 3D-printing slicer, no VNC client."
+          short-description: "PrusaSlicer, the 3D-printing slicer, in your browser via Selkies, no VNC client"
           enable-url-completion: true

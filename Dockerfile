@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
-# PrusaSlicer for Unraid on LinuxServer.io's baseimage-selkies, streamed to the
+# PrusaSlicer on LinuxServer.io's baseimage-selkies, streamed to the
 # browser.
 #
 # PrusaSlicer publishes no Linux AppImage on GitHub, so it comes from apt rather
@@ -13,7 +13,7 @@ FROM ghcr.io/linuxserver/baseimage-selkies:${BASE_TAG}
 
 LABEL maintainer="junkerderprovinz"
 LABEL org.opencontainers.image.title="prusaslicer"
-LABEL org.opencontainers.image.description="PrusaSlicer for Unraid with a Selkies web desktop: the 3D-printing slicer in your browser, no VNC client"
+LABEL org.opencontainers.image.description="PrusaSlicer, the 3D-printing slicer, in your browser via Selkies, no VNC client"
 LABEL org.opencontainers.image.source="https://github.com/junkerderprovinz/prusaslicer"
 LABEL org.opencontainers.image.licenses="AGPL-3.0-only"
 LABEL org.opencontainers.image.vendor="junkerderprovinz"
